@@ -1,0 +1,705 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Loan & Debt Payoff Calculator — Extra Payment & Interest Savings Simulator</title>
+  <meta name="description" content="Calculate your monthly loan payment, see how much interest you save with extra monthly or lump-sum payments, and find out how many months earlier you can become debt-free." />
+  <meta property="og:title" content="Loan & Debt Payoff Calculator" />
+  <meta property="og:description" content="Simulate extra loan payments to calculate total interest saved and exact payoff date." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://gazozzy.github.io/loan-payoff-calculator/" />
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "Loan & Debt Payoff Simulator",
+    "url": "https://gazozzy.github.io/loan-payoff-calculator/",
+    "applicationCategory": "FinanceApplication",
+    "operatingSystem": "All",
+    "description": "Simulate loan amortization, extra monthly payments, and lump-sum prepayments to calculate interest savings and time saved."
+  }
+  </script>
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "How do extra payments reduce total loan interest?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Every extra dollar applied directly to principal immediately lowers the remaining loan balance. Because future interest is calculated on the remaining balance, reducing principal early creates a compounding savings effect over the life of the loan."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Should I make a one-time lump sum payment or extra monthly payments?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Paying the same total amount earlier always saves more interest. A lump sum applied at the start cuts interest for every remaining month, while consistent extra monthly payments steadily shorten your payoff timeline without draining your cash reserves at once."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "How is the standard monthly loan payment calculated?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Standard amortizing loans use the formula M = P * [r(1 + r)^n] / [(1 + r)^n - 1], where P is the loan principal, r is the monthly interest rate (APR divided by 12), and n is the total number of monthly payments."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Does this calculator work for mortgages, auto loans, and personal loans?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Yes. Any fixed-rate, fully amortizing loan—including mortgages, car loans, student loans, and personal loans—follows the exact same amortization math."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Should I pay off debt early or invest the extra money instead?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Paying off a loan gives you a guaranteed, risk-free return equal to its interest rate. Compare your loan APR against the expected after-tax return of investing—you can model the investing side directly in our Compound Growth Simulator."
+        }
+      }
+    ]
+  }
+  </script>
+
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-2: #0b1220;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #22c55e;
+      --danger: #f43f5e;
+      --border: #334155;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      padding: 20px 16px 48px;
+    }
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+    }
+    .topnav {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+      margin-bottom: 22px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+    }
+    .topnav .brand {
+      font-weight: 800;
+      font-size: 0.95rem;
+      color: var(--text);
+      margin-right: auto;
+      letter-spacing: 0.02em;
+    }
+    .topnav a {
+      text-decoration: none;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--muted);
+      padding: 6px 12px;
+      border-radius: 6px;
+      border: 1px solid transparent;
+      transition: all 0.15s ease;
+    }
+    .topnav a:hover {
+      color: var(--text);
+      border-color: var(--border);
+    }
+    .topnav a.active {
+      color: #0f172a;
+      background: var(--accent);
+    }
+    header {
+      margin-bottom: 24px;
+    }
+    header h1 {
+      font-size: 1.7rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+    header p {
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1.15fr;
+      gap: 20px;
+      margin-bottom: 32px;
+    }
+    @media (max-width: 780px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+    }
+    .form-group {
+      margin-bottom: 14px;
+    }
+    .form-group label {
+      display: block;
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+      font-weight: 500;
+    }
+    .form-group input, .form-group select {
+      width: 100%;
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 1rem;
+    }
+    .form-group input:focus, .form-group select:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+    .row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    .divider {
+      border: 0;
+      border-top: 1px solid var(--border);
+      margin: 16px 0;
+    }
+    .section-tag {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--accent-2);
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+    .hero-result {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+    .hero-result .label {
+      font-size: 0.82rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .hero-result .value {
+      font-size: 2rem;
+      font-weight: 800;
+      color: var(--accent-2);
+      margin-top: 4px;
+      line-height: 1.2;
+    }
+    .hero-result .sub {
+      font-size: 0.88rem;
+      color: var(--accent);
+      margin-top: 6px;
+    }
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+    @media (max-width: 500px) {
+      .stats { grid-template-columns: 1fr; }
+    }
+    .stat-box {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+    }
+    .stat-box .s-label {
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+    .stat-box .s-val {
+      font-size: 1.05rem;
+      font-weight: 700;
+      margin-top: 2px;
+    }
+    .bar-wrap {
+      margin-bottom: 18px;
+    }
+    .bar-labels {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    .bar {
+      height: 12px;
+      background: var(--card-2);
+      border-radius: 999px;
+      overflow: hidden;
+      display: flex;
+    }
+    .bar-principal { background: var(--accent); height: 100%; }
+    .bar-interest { background: var(--danger); height: 100%; }
+    .table-wrap {
+      max-height: 260px;
+      overflow-y: auto;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.84rem;
+    }
+    th, td {
+      padding: 8px 10px;
+      text-align: right;
+      border-bottom: 1px solid var(--border);
+    }
+    th:first-child, td:first-child { text-align: left; }
+    th {
+      background: var(--card-2);
+      color: var(--muted);
+      position: sticky;
+      top: 0;
+    }
+    .content-section {
+      margin-top: 28px;
+    }
+    .content-section h2 {
+      font-size: 1.3rem;
+      margin-bottom: 12px;
+      color: var(--text);
+    }
+    .content-section p {
+      color: var(--muted);
+      font-size: 0.94rem;
+      margin-bottom: 12px;
+    }
+    .formula-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-top: 14px;
+    }
+    @media (max-width: 700px) {
+      .formula-grid { grid-template-columns: 1fr; }
+    }
+    .formula-box {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+    }
+    .formula-box h3 {
+      font-size: 0.95rem;
+      color: var(--accent);
+      margin-bottom: 6px;
+    }
+    .formula-box code {
+      display: block;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.84rem;
+      color: var(--text);
+      background: rgba(56, 189, 248, 0.08);
+      padding: 8px 10px;
+      border-radius: 6px;
+      margin: 8px 0;
+      overflow-x: auto;
+    }
+    .faq-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 12px;
+    }
+    details {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+    }
+    summary {
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.95rem;
+      color: var(--text);
+      list-style: none;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    summary::-webkit-details-marker { display: none; }
+    summary::after {
+      content: "+";
+      color: var(--accent);
+      font-size: 1.2rem;
+      font-weight: 700;
+      margin-left: 12px;
+    }
+    details[open] summary::after {
+      content: "−";
+    }
+    details p {
+      margin-top: 10px;
+      margin-bottom: 0;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+    footer {
+      margin-top: 36px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.8rem;
+    }
+    footer a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <nav class="topnav">
+      <span class="brand">FinMath Tools</span>
+      <a href="https://gazozzy.github.io/compound-calculator/">Compound Growth</a>
+      <a href="https://gazozzy.github.io/loan-payoff-calculator/" class="active">Loan Payoff</a>
+    </nav>
+
+    <header>
+      <h1>Loan &amp; Debt Payoff Simulator</h1>
+      <p>Calculate your monthly payment and see exactly how much interest and time you save by making extra payments.</p>
+    </header>
+
+    <div class="grid">
+      <div class="card">
+        <div class="row-2">
+          <div class="form-group">
+            <label for="currency">Currency</label>
+            <select id="currency">
+              <option value="$">USD ($)</option>
+              <option value="€">EUR (€)</option>
+              <option value="£">GBP (£)</option>
+              <option value="₺">TRY (₺)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="principal">Loan Amount</label>
+            <input type="number" id="principal" value="250000" min="0" step="1000" />
+          </div>
+        </div>
+
+        <div class="row-2">
+          <div class="form-group">
+            <label for="apr">Annual Interest Rate (APR %)</label>
+            <input type="number" id="apr" value="6.5" min="0" max="100" step="0.1" />
+          </div>
+          <div class="form-group">
+            <label for="years">Loan Term (Years)</label>
+            <input type="number" id="years" value="30" min="1" max="50" step="1" />
+          </div>
+        </div>
+
+        <hr class="divider" />
+        <div class="section-tag">Accelerated Payoff Options</div>
+
+        <div class="form-group">
+          <label for="extraMonthly">Extra Monthly Payment</label>
+          <input type="number" id="extraMonthly" value="250" min="0" step="50" />
+        </div>
+
+        <div class="form-group">
+          <label for="lumpSum">One-Time Extra Payment (Start)</label>
+          <input type="number" id="lumpSum" value="0" min="0" step="500" />
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="hero-result">
+          <div class="label" id="hero-label">Total Interest Saved</div>
+          <div class="value" id="hero-value">$0</div>
+          <div class="sub" id="hero-sub">Paid off 0y 0m earlier</div>
+        </div>
+
+        <div class="stats">
+          <div class="stat-box">
+            <div class="s-label">Base Monthly Payment</div>
+            <div class="s-val" id="stat-monthly">$0</div>
+          </div>
+          <div class="stat-box">
+            <div class="s-label">New Payoff Time</div>
+            <div class="s-val" id="stat-time">0y 0m</div>
+          </div>
+          <div class="stat-box">
+            <div class="s-label">New Total Interest</div>
+            <div class="s-val" id="stat-interest">$0</div>
+          </div>
+        </div>
+
+        <div class="bar-wrap">
+          <div class="bar-labels">
+            <span id="lbl-p">Principal: 50%</span>
+            <span id="lbl-i">Interest: 50%</span>
+          </div>
+          <div class="bar">
+            <div class="bar-principal" id="bar-p" style="width: 50%"></div>
+            <div class="bar-interest" id="bar-i" style="width: 50%"></div>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Year</th>
+                <th>Standard Balance</th>
+                <th>Accelerated Balance</th>
+                <th>Interest Saved</th>
+              </tr>
+            </thead>
+            <tbody id="schedule-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <section class="card content-section">
+      <h2>How Loan Amortization &amp; Extra Payments Work</h2>
+      <p>
+        In a standard fixed-rate loan, your monthly payment stays constant, but the split between interest and principal shifts every month. During the early years, a large share of each payment goes toward interest because your remaining balance is at its peak.
+      </p>
+      <p>
+        Adding even a modest extra monthly payment attacks your principal directly. Every dollar knocked off the principal today prevents interest from accruing on that dollar for all remaining years of the loan.
+      </p>
+
+      <div class="formula-grid">
+        <div class="formula-box">
+          <h3>Monthly Payment Formula</h3>
+          <code>M = P · [r(1 + r)^n] / [(1 + r)^n − 1]</code>
+          <p>Calculates your fixed monthly payment <em>M</em> from loan amount <em>P</em>, monthly rate <em>r = APR / 12</em>, and total months <em>n</em>.</p>
+        </div>
+        <div class="formula-box">
+          <h3>Interest Savings Effect</h3>
+          <code>Interest_m = Balance_(m−1) · r</code>
+          <p>Each month's interest is recalculated on the remaining balance. Lowering the balance early permanently shrinks every future interest charge.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="card content-section">
+      <h2>Frequently Asked Questions</h2>
+      <div class="faq-list">
+        <details open>
+          <summary>How do extra payments reduce total loan interest?</summary>
+          <p>Every extra amount applied directly to principal immediately lowers your remaining balance. Because interest is charged monthly on the remaining balance, shrinking principal early compounds your savings over the rest of the loan term.</p>
+        </details>
+        <details>
+          <summary>Should I make a one-time lump sum payment or extra monthly payments?</summary>
+          <p>Dollar for dollar, paying earlier always saves more interest. A lump sum at the beginning cuts interest across the entire term, while steady extra monthly payments are easier on monthly cash flow while still trimming years off the loan.</p>
+        </details>
+        <details>
+          <summary>Does this work for mortgages, car loans, and personal loans?</summary>
+          <p>Yes. Any fixed-rate amortizing loan follows this exact formula. Just verify with your lender that extra payments are applied directly to principal and that there is no prepayment penalty.</p>
+        </details>
+        <details>
+          <summary>What happens if the interest rate is 0%?</summary>
+          <p>At 0% APR, your base monthly payment is simply the loan amount divided by total months. Extra payments still shorten your payoff timeline, though total interest is $0 in both scenarios.</p>
+        </details>
+        <details>
+          <summary>Should I pay off debt early or invest the extra cash?</summary>
+          <p>Paying off debt gives you a guaranteed, risk-free return equal to your loan's APR. If your loan rate is high, paying it down is hard to beat; if it is low, compare it against expected long-term investment returns using our <a href="https://gazozzy.github.io/compound-calculator/" style="color: var(--accent);">Compound Growth Simulator</a>.</p>
+        </details>
+      </div>
+    </section>
+
+    <footer>
+      <p>FinMath Tools — <a href="https://gazozzy.github.io/compound-calculator/">Compound Growth Simulator</a> · <a href="https://gazozzy.github.io/loan-payoff-calculator/">Loan Payoff Simulator</a>. Educational tool only; not financial advice.</p>
+    </footer>
+  </div>
+
+  <script>
+    const els = {
+      currency: document.getElementById("currency"),
+      principal: document.getElementById("principal"),
+      apr: document.getElementById("apr"),
+      years: document.getElementById("years"),
+      extraMonthly: document.getElementById("extraMonthly"),
+      lumpSum: document.getElementById("lumpSum"),
+      heroLabel: document.getElementById("hero-label"),
+      heroValue: document.getElementById("hero-value"),
+      heroSub: document.getElementById("hero-sub"),
+      statMonthly: document.getElementById("stat-monthly"),
+      statTime: document.getElementById("stat-time"),
+      statInterest: document.getElementById("stat-interest"),
+      lblP: document.getElementById("lbl-p"),
+      lblI: document.getElementById("lbl-i"),
+      barP: document.getElementById("bar-p"),
+      barI: document.getElementById("bar-i"),
+      tbody: document.getElementById("schedule-body")
+    };
+
+    function fmt(val, sym) {
+      if (!isFinite(val)) return "N/A";
+      return sym + val.toLocaleString("en-US", { maximumFractionDigits: 0 });
+    }
+
+    function fmtYM(totalMonths) {
+      const y = Math.floor(totalMonths / 12);
+      const m = totalMonths % 12;
+      if (y === 0) return `${m}m`;
+      if (m === 0) return `${y}y`;
+      return `${y}y ${m}m`;
+    }
+
+    function simulateLoan(P, rMonthly, basePayment, extraMonthly, lumpSum, maxMonths) {
+      let bal = Math.max(0, P - lumpSum);
+      let totalInterest = 0;
+      let months = 0;
+      const yearly = {};
+
+      if (bal === 0) {
+        return { months: 0, totalInterest: 0, yearly };
+      }
+
+      for (let m = 1; m <= maxMonths; m++) {
+        const interest = bal * rMonthly;
+        let payment = basePayment + extraMonthly;
+        if (bal + interest <= payment) {
+          totalInterest += interest;
+          bal = 0;
+          months = m;
+          const yr = Math.ceil(m / 12);
+          yearly[yr] = { bal: 0, cumInterest: totalInterest };
+          break;
+        }
+        bal = bal + interest - payment;
+        totalInterest += interest;
+        months = m;
+        if (m % 12 === 0) {
+          yearly[m / 12] = { bal, cumInterest: totalInterest };
+        }
+      }
+
+      return { months, totalInterest, yearly };
+    }
+
+    function calculate() {
+      const sym = els.currency.value;
+      const P = Math.max(0, parseFloat(els.principal.value) || 0);
+      const apr = Math.max(0, parseFloat(els.apr.value) || 0);
+      const years = Math.max(1, Math.min(50, parseInt(els.years.value, 10) || 1));
+      const extraMonthly = Math.max(0, parseFloat(els.extraMonthly.value) || 0);
+      const lumpSum = Math.max(0, parseFloat(els.lumpSum.value) || 0);
+
+      const n = years * 12;
+      const r = (apr / 100) / 12;
+
+      let baseMonthly = 0;
+      if (P > 0) {
+        if (r === 0) {
+          baseMonthly = P / n;
+        } else {
+          const factor = Math.pow(1 + r, n);
+          baseMonthly = P * (r * factor) / (factor - 1);
+        }
+      }
+
+      const std = simulateLoan(P, r, baseMonthly, 0, 0, n + 12);
+      const acc = simulateLoan(P, r, baseMonthly, extraMonthly, lumpSum, n + 12);
+
+      const interestSaved = Math.max(0, std.totalInterest - acc.totalInterest);
+      const monthsSaved = Math.max(0, std.months - acc.months);
+      const hasExtra = extraMonthly > 0 || lumpSum > 0;
+
+      if (hasExtra) {
+        els.heroLabel.textContent = "Total Interest Saved";
+        els.heroValue.textContent = fmt(interestSaved, sym);
+        els.heroSub.textContent = `Paid off ${fmtYM(monthsSaved)} earlier (Standard total interest: ${fmt(std.totalInterest, sym)})`;
+      } else {
+        els.heroLabel.textContent = "Total Loan Cost";
+        els.heroValue.textContent = fmt(P + std.totalInterest, sym);
+        els.heroSub.textContent = `Add an extra monthly payment to see your interest & time savings`;
+      }
+
+      els.statMonthly.textContent = fmt(baseMonthly, sym);
+      els.statTime.textContent = fmtYM(acc.months);
+      els.statInterest.textContent = fmt(acc.totalInterest, sym);
+
+      const totalPaid = P + acc.totalInterest;
+      const pPct = totalPaid > 0 ? (P / totalPaid) * 100 : 100;
+      const iPct = 100 - pPct;
+      els.barP.style.width = pPct.toFixed(1) + "%";
+      els.barI.style.width = iPct.toFixed(1) + "%";
+      els.lblP.textContent = `Principal: ${pPct.toFixed(0)}%`;
+      els.lblI.textContent = `Interest: ${iPct.toFixed(0)}%`;
+
+      const maxYear = Math.max(1, Math.ceil(std.months / 12));
+      let rowsHtml = "";
+      let lastStdBal = P;
+      let lastAccBal = Math.max(0, P - lumpSum);
+      let lastStdInt = 0;
+      let lastAccInt = 0;
+
+      for (let y = 1; y <= maxYear; y++) {
+        if (std.yearly[y]) {
+          lastStdBal = std.yearly[y].bal;
+          lastStdInt = std.yearly[y].cumInterest;
+        }
+        if (acc.yearly[y]) {
+          lastAccBal = acc.yearly[y].bal;
+          lastAccInt = acc.yearly[y].cumInterest;
+        } else if (y > Math.ceil(acc.months / 12)) {
+          lastAccBal = 0;
+          lastAccInt = acc.totalInterest;
+        }
+
+        const savedSoFar = Math.max(0, lastStdInt - lastAccInt);
+        rowsHtml += `<tr>
+          <td>Year ${y}</td>
+          <td>${fmt(lastStdBal, sym)}</td>
+          <td>${fmt(lastAccBal, sym)}</td>
+          <td>${fmt(savedSoFar, sym)}</td>
+        </tr>`;
+      }
+
+      els.tbody.innerHTML = rowsHtml;
+    }
+
+    Object.values(els).forEach(el => {
+      if (el && (el.tagName === "INPUT" || el.tagName === "SELECT")) {
+        el.addEventListener("input", calculate);
+        el.addEventListener("change", calculate);
+      }
+    });
+
+    calculate();
+  </script>
+</body>
+</html>
