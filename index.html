@@ -7,7 +7,7 @@
   <title>Loan &amp; Debt Payoff Calculator — Extra Payment &amp; Interest Savings Simulator</title>
   <meta name="description" content="Calculate your monthly loan payment, see how much interest you save with extra monthly or lump-sum payments, and find out how many months earlier you can become debt-free." />
   <link rel="canonical" href="https://usefinmath.com/loan-payoff-calculator/" />
-  <meta property="og:title" content="Loan &amp; Debt Payoff Calculator" />
+  <meta property="og:title" content="Loan &amp; Debt Payoff Calculator — FinMath Tools" />
   <meta property="og:description" content="Simulate extra loan payments to calculate total interest saved and exact payoff date." />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://usefinmath.com/loan-payoff-calculator/" />
@@ -34,7 +34,7 @@
         "name": "How do extra payments reduce total loan interest?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "Every extra dollar applied directly to principal immediately lowers the remaining loan balance. Because future interest is calculated on the remaining balance, reducing principal early creates a compounding savings effect over the life of the loan."
+          "text": "Every extra dollar applied directly to principal immediately lowers the remaining loan balance. Because future interest is calculated on the remaining balance, reducing principal early creates a compounding savings effect over the remaining life of the loan."
         }
       },
       {
@@ -42,7 +42,7 @@
         "name": "Should I make a one-time lump sum payment or extra monthly payments?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "Paying the same total amount earlier always saves more interest. A lump sum applied at the start cuts interest for every remaining month, while consistent extra monthly payments steadily shorten your payoff timeline without draining your cash reserves at once."
+          "text": "Dollar for dollar, paying earlier always saves more interest. A lump sum applied at the start cuts interest across every remaining month, while consistent extra monthly payments steadily shorten your payoff timeline without draining your liquid cash reserves at once."
         }
       },
       {
@@ -55,10 +55,26 @@
       },
       {
         "@type": "Question",
+        "name": "Do extra payments lower my required monthly payment?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "No. Standard extra principal payments keep your required monthly payment unchanged and instead shorten the loan term so you become debt-free earlier. If you want a large lump sum to reduce your required monthly bill without refinancing, ask your mortgage lender about a loan recast."
+        }
+      },
+      {
+        "@type": "Question",
         "name": "Does this calculator work for mortgages, auto loans, and personal loans?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "Yes. Any fixed-rate, fully amortizing loan—including mortgages, car loans, student loans, and personal loans—follows the exact same amortization math."
+          "text": "Yes. Any fixed-rate, fully amortizing loan—including mortgages, car loans, student loans, and personal loans—follows the exact same amortization math. Just confirm with your lender that extra payments are applied strictly to principal and that there is no prepayment penalty."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "What happens if the interest rate is 0%?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "At 0% APR, your base monthly payment is simply the loan amount divided by total months. Extra payments still shorten your payoff timeline, though total interest is $0 in both scenarios."
         }
       },
       {
@@ -66,7 +82,7 @@
         "name": "Should I pay off debt early or invest the extra money instead?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "Paying off a loan gives you a guaranteed, risk-free return equal to its interest rate. Compare your loan APR against the expected after-tax return of investing—you can model the investing side directly in our Compound Growth Simulator."
+          "text": "Paying off a loan delivers a guaranteed, risk-free return equal to its interest rate. High-APR loans (6.5% to 7%+) are strong candidates for accelerated payoff, while low fixed-rate loans (under 4.5% to 5%) often lose to long-term diversified investing—especially after accounting for employer retirement matches."
         }
       }
     ]
@@ -83,6 +99,7 @@
       --accent: #38bdf8;
       --accent-2: #22c55e;
       --danger: #f43f5e;
+      --warn: #f59e0b;
       --border: #334155;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -92,11 +109,9 @@
       color: var(--text);
       line-height: 1.6;
       padding: 20px 16px 48px;
+      -webkit-font-smoothing: antialiased;
     }
-    .container {
-      max-width: 960px;
-      margin: 0 auto;
-    }
+    .container { max-width: 960px; margin: 0 auto; }
     .topnav {
       display: flex;
       gap: 10px;
@@ -111,9 +126,10 @@
       font-size: 0.95rem;
       color: var(--text);
       margin-right: auto;
+      text-decoration: none;
       letter-spacing: 0.02em;
     }
-    .topnav a {
+    .topnav a.nav-link {
       text-decoration: none;
       font-size: 0.85rem;
       font-weight: 600;
@@ -123,44 +139,25 @@
       border: 1px solid transparent;
       transition: all 0.15s ease;
     }
-    .topnav a:hover {
-      color: var(--text);
-      border-color: var(--border);
-    }
-    .topnav a.active {
-      color: #0f172a;
-      background: var(--accent);
-    }
-    header {
-      margin-bottom: 24px;
-    }
-    header h1 {
-      font-size: 1.7rem;
-      font-weight: 700;
-      margin-bottom: 6px;
-    }
-    header p {
-      color: var(--muted);
-      font-size: 0.95rem;
-    }
+    .topnav a.nav-link:hover { color: var(--text); border-color: var(--border); }
+    .topnav a.nav-link.active { color: #0f172a; background: var(--accent); }
+    header { margin-bottom: 24px; }
+    header h1 { font-size: 1.7rem; font-weight: 700; margin-bottom: 6px; }
+    header p { color: var(--muted); font-size: 0.95rem; }
     .grid {
       display: grid;
       grid-template-columns: 1fr 1.15fr;
       gap: 20px;
       margin-bottom: 32px;
     }
-    @media (max-width: 780px) {
-      .grid { grid-template-columns: 1fr; }
-    }
+    @media (max-width: 780px) { .grid { grid-template-columns: 1fr; } }
     .card {
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: 12px;
       padding: 20px;
     }
-    .form-group {
-      margin-bottom: 14px;
-    }
+    .form-group { margin-bottom: 14px; }
     .form-group label {
       display: block;
       font-size: 0.85rem;
@@ -177,20 +174,9 @@
       border-radius: 8px;
       font-size: 1rem;
     }
-    .form-group input:focus, .form-group select:focus {
-      outline: none;
-      border-color: var(--accent);
-    }
-    .row-2 {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 12px;
-    }
-    .divider {
-      border: 0;
-      border-top: 1px solid var(--border);
-      margin: 16px 0;
-    }
+    .form-group input:focus, .form-group select:focus { outline: none; border-color: var(--accent); }
+    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .divider { border: 0; border-top: 1px solid var(--border); margin: 16px 0; }
     .section-tag {
       font-size: 0.78rem;
       text-transform: uppercase;
@@ -219,38 +205,23 @@
       margin-top: 4px;
       line-height: 1.2;
     }
-    .hero-result .sub {
-      font-size: 0.88rem;
-      color: var(--accent);
-      margin-top: 6px;
-    }
+    .hero-result .sub { font-size: 0.88rem; color: var(--accent); margin-top: 6px; }
     .stats {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 10px;
       margin-bottom: 18px;
     }
-    @media (max-width: 500px) {
-      .stats { grid-template-columns: 1fr; }
-    }
+    @media (max-width: 500px) { .stats { grid-template-columns: 1fr; } }
     .stat-box {
       background: var(--card-2);
       border: 1px solid var(--border);
       border-radius: 8px;
       padding: 12px;
     }
-    .stat-box .s-label {
-      font-size: 0.78rem;
-      color: var(--muted);
-    }
-    .stat-box .s-val {
-      font-size: 1.05rem;
-      font-weight: 700;
-      margin-top: 2px;
-    }
-    .bar-wrap {
-      margin-bottom: 18px;
-    }
+    .stat-box .s-label { font-size: 0.78rem; color: var(--muted); }
+    .stat-box .s-val { font-size: 1.05rem; font-weight: 700; margin-top: 2px; }
+    .bar-wrap { margin-bottom: 18px; }
     .bar-labels {
       display: flex;
       justify-content: space-between;
@@ -273,56 +244,31 @@
       border: 1px solid var(--border);
       border-radius: 8px;
     }
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 0.84rem;
-    }
-    th, td {
-      padding: 8px 10px;
-      text-align: right;
-      border-bottom: 1px solid var(--border);
-    }
+    table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
+    th, td { padding: 8px 10px; text-align: right; border-bottom: 1px solid var(--border); }
     th:first-child, td:first-child { text-align: left; }
-    th {
-      background: var(--card-2);
-      color: var(--muted);
-      position: sticky;
-      top: 0;
-    }
-    .content-section {
-      margin-top: 28px;
-    }
-    .content-section h2 {
-      font-size: 1.3rem;
-      margin-bottom: 12px;
-      color: var(--text);
-    }
-    .content-section p {
-      color: var(--muted);
-      font-size: 0.94rem;
-      margin-bottom: 12px;
-    }
-    .formula-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 14px;
-      margin-top: 14px;
-    }
-    @media (max-width: 700px) {
-      .formula-grid { grid-template-columns: 1fr; }
-    }
+    th { background: var(--card-2); color: var(--muted); position: sticky; top: 0; }
+
+    /* Editorial & Educational Sections */
+    .content-section { margin-top: 28px; }
+    .content-section h2 { font-size: 1.32rem; margin-bottom: 12px; color: var(--text); }
+    .content-section h3 { font-size: 1.02rem; margin-top: 18px; margin-bottom: 8px; color: var(--accent); }
+    .content-section p { color: var(--muted); font-size: 0.94rem; margin-bottom: 12px; }
+    .content-section p strong, .content-section li strong { color: var(--text); }
+    .content-section ul { margin: 8px 0 16px 20px; color: var(--muted); font-size: 0.92rem; }
+    .content-section li { margin-bottom: 7px; }
+    .content-section a { color: var(--accent); text-decoration: none; }
+    .content-section a:hover { text-decoration: underline; }
+
+    .formula-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 14px; }
+    @media (max-width: 700px) { .formula-grid { grid-template-columns: 1fr; } }
     .formula-box {
       background: var(--card-2);
       border: 1px solid var(--border);
       border-radius: 10px;
-      padding: 14px 16px;
+      padding: 16px;
     }
-    .formula-box h3 {
-      font-size: 0.95rem;
-      color: var(--accent);
-      margin-bottom: 6px;
-    }
+    .formula-box h3 { font-size: 0.95rem; color: var(--accent); margin-top: 0; margin-bottom: 6px; }
     .formula-box code {
       display: block;
       font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
@@ -334,12 +280,117 @@
       margin: 8px 0;
       overflow-x: auto;
     }
-    .faq-list {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      margin-top: 12px;
+
+    /* Amortization Shift 3-Stage Strip */
+    .shift-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-top: 14px;
     }
+    @media (max-width: 720px) { .shift-grid { grid-template-columns: 1fr; } }
+    .shift-card {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 15px;
+    }
+    .shift-time {
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--accent);
+      margin-bottom: 6px;
+    }
+    .shift-split { font-size: 1rem; font-weight: 800; color: var(--text); margin-bottom: 8px; }
+    .mini-bar {
+      height: 8px;
+      border-radius: 999px;
+      overflow: hidden;
+      display: flex;
+      background: var(--card);
+      margin-bottom: 8px;
+    }
+    .mini-int { background: var(--danger); height: 100%; }
+    .mini-prin { background: var(--accent); height: 100%; }
+    .shift-card p { font-size: 0.84rem; margin-bottom: 0; line-height: 1.48; }
+
+    /* Extra Payment Impact Matrix */
+    .impact-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      margin-top: 14px;
+    }
+    .impact-table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+    .impact-table th, .impact-table td {
+      padding: 10px 12px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+      color: var(--muted);
+    }
+    .impact-table th { background: var(--card-2); color: var(--text); font-weight: 600; }
+    .impact-table td:first-child { color: var(--text); font-weight: 600; }
+    .impact-table th.num, .impact-table td.num { text-align: right; font-variant-numeric: tabular-nums; }
+    .impact-table td.save { text-align: right; color: var(--accent-2); font-weight: 700; font-variant-numeric: tabular-nums; }
+    .impact-table tr:last-child td { border-bottom: none; }
+
+    /* Pay Off vs. Invest 2-Column Decision */
+    .choice-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-top: 14px;
+    }
+    @media (max-width: 680px) { .choice-grid { grid-template-columns: 1fr; } }
+    .choice-card {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-top-width: 3px;
+      border-radius: 10px;
+      padding: 16px;
+    }
+    .choice-card.payoff { border-top-color: var(--accent-2); }
+    .choice-card.invest { border-top-color: var(--accent); }
+    .choice-card h3 { margin-top: 0; font-size: 0.98rem; margin-bottom: 8px; }
+    .choice-card.payoff h3 { color: var(--accent-2); }
+    .choice-card.invest h3 { color: var(--accent); }
+    .choice-card ul { margin-bottom: 0; font-size: 0.87rem; }
+
+    .callout-tip {
+      background: rgba(56, 189, 248, 0.08);
+      border: 1px solid rgba(56, 189, 248, 0.28);
+      border-left: 3px solid var(--accent);
+      border-radius: 8px;
+      padding: 14px 16px;
+      margin-top: 16px;
+      font-size: 0.89rem;
+      color: #cbd5e1;
+    }
+    .callout-tip strong { color: var(--text); }
+
+    .related-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-top: 14px;
+    }
+    @media (max-width: 700px) { .related-grid { grid-template-columns: 1fr; } }
+    .related-card {
+      display: block;
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      text-decoration: none !important;
+      transition: border-color 0.15s ease;
+    }
+    .related-card:hover { border-color: var(--accent); }
+    .related-card strong { display: block; color: var(--accent); font-size: 0.93rem; margin-bottom: 4px; }
+    .related-card span { display: block; color: var(--muted); font-size: 0.83rem; line-height: 1.45; }
+
+    .faq-list { display: flex; flex-direction: column; gap: 10px; margin-top: 12px; }
     details {
       background: var(--card-2);
       border: 1px solid var(--border);
@@ -357,22 +408,9 @@
       align-items: center;
     }
     summary::-webkit-details-marker { display: none; }
-    summary::after {
-      content: "+";
-      color: var(--accent);
-      font-size: 1.2rem;
-      font-weight: 700;
-      margin-left: 12px;
-    }
-    details[open] summary::after {
-      content: "−";
-    }
-    details p {
-      margin-top: 10px;
-      margin-bottom: 0;
-      color: var(--muted);
-      font-size: 0.9rem;
-    }
+    summary::after { content: "+"; color: var(--accent); font-size: 1.2rem; font-weight: 700; margin-left: 12px; }
+    details[open] summary::after { content: "−"; }
+    details p { margin-top: 10px; margin-bottom: 0; color: var(--muted); font-size: 0.9rem; }
     footer {
       margin-top: 36px;
       padding-top: 18px;
@@ -384,17 +422,13 @@
       color: var(--muted);
       font-size: 0.82rem;
     }
-    footer a {
-      color: var(--accent);
-      text-decoration: none;
-      margin-left: 12px;
-    }
+    footer a { color: var(--accent); text-decoration: none; margin-left: 12px; }
   </style>
 </head>
 <body>
   <div class="container">
     <nav class="topnav">
-      <a href="/" class="brand" style="padding:0; border:none; color:var(--text); text-decoration:none; font-size:0.95rem; font-weight:800;">FinMath Tools</a>
+      <a href="/" class="brand">FinMath Tools</a>
       <a href="/" class="nav-link">All Tools</a>
       <a href="/about.html" class="nav-link">About</a>
       <a href="/contact.html" class="nav-link">Contact</a>
@@ -500,12 +534,9 @@
     </div>
 
     <section class="card content-section">
-      <h2>How Loan Amortization &amp; Extra Payments Work</h2>
+      <h2>How Loan Amortization Front-Loads Interest</h2>
       <p>
-        In a standard fixed-rate loan, your monthly payment stays constant, but the split between interest and principal shifts every month. During the early years, a large share of each payment goes toward interest because your remaining balance is at its peak.
-      </p>
-      <p>
-        Adding even a modest extra monthly payment attacks your principal directly. Every dollar knocked off the principal today prevents interest from accruing on that dollar for all remaining years of the loan.
+        In a standard fixed-rate loan, your base monthly payment never changes, but the split between interest and principal shifts dramatically over time. Because interest is charged every month on your remaining balance, the early years are heavily weighted toward interest—which is exactly why <strong>early extra payments</strong> have the largest dollar-for-dollar impact.
       </p>
 
       <div class="formula-grid">
@@ -515,10 +546,114 @@
           <p>Calculates your fixed monthly payment <em>M</em> from loan amount <em>P</em>, monthly rate <em>r = APR / 12</em>, and total months <em>n</em>.</p>
         </div>
         <div class="formula-box">
-          <h3>Interest Savings Effect</h3>
+          <h3>Monthly Interest Recalculation</h3>
           <code>Interest_m = Balance_(m−1) · r</code>
-          <p>Each month's interest is recalculated on the remaining balance. Lowering the balance early permanently shrinks every future interest charge.</p>
+          <p>Every extra dollar applied directly to principal immediately cuts next month's interest charge—and every month after it.</p>
         </div>
+      </div>
+
+      <h3>Inside a $250,000 Loan at 6.5% APR ($1,580/mo Base Payment)</h3>
+      <div class="shift-grid">
+        <div class="shift-card">
+          <div class="shift-time">Month 1 (Start)</div>
+          <div class="shift-split">85.7% Interest · 14.3% Principal</div>
+          <div class="mini-bar"><div class="mini-int" style="width:85.7%"></div><div class="mini-prin" style="width:14.3%"></div></div>
+          <p>Out of your first $1,580 check, <strong>$1,354</strong> goes purely to interest and only <strong>$226</strong> reduces what you owe.</p>
+        </div>
+        <div class="shift-card">
+          <div class="shift-time">Year 19.3 (Crossover Point)</div>
+          <div class="shift-split">50% Interest · 50% Principal</div>
+          <div class="mini-bar"><div class="mini-int" style="width:50%"></div><div class="mini-prin" style="width:50%"></div></div>
+          <p>Without extra payments, it takes more than <strong>19 full years</strong> before half of your monthly check finally goes to principal.</p>
+        </div>
+        <div class="shift-card">
+          <div class="shift-time">Month 360 (Final Check)</div>
+          <div class="shift-split">0.5% Interest · 99.5% Principal</div>
+          <div class="mini-bar"><div class="mini-int" style="width:1%"></div><div class="mini-prin" style="width:99%"></div></div>
+          <p>By the final payment, interest drops to ~$9 while ~$1,572 clears the remaining loan balance.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="card content-section">
+      <h2>Extra Payment Impact Matrix ($250,000 · 6.5% APR · 30 Years)</h2>
+      <p>
+        Compare how different accelerated payoff strategies shrink total interest and cut years off the default 30-year loan (standard total interest: <strong>$318,861</strong>):
+      </p>
+
+      <div class="impact-wrap">
+        <table class="impact-table">
+          <thead>
+            <tr>
+              <th>Prepayment Strategy</th>
+              <th class="num">New Payoff Time</th>
+              <th class="num">Time Saved</th>
+              <th class="num">Total Interest Saved</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Standard Schedule ($0 extra)</td>
+              <td class="num">30y 0m</td>
+              <td class="num">0m</td>
+              <td class="num">$0</td>
+            </tr>
+            <tr>
+              <td>+$100 / month extra</td>
+              <td class="num">25y 4m</td>
+              <td class="num">4y 8m</td>
+              <td class="save">~$58,860</td>
+            </tr>
+            <tr>
+              <td>+$250 / month extra (Default)</td>
+              <td class="num">20y 10m</td>
+              <td class="num">9y 2m</td>
+              <td class="save">~$112,600</td>
+            </tr>
+            <tr>
+              <td>+$500 / month extra</td>
+              <td class="num">16y 3m</td>
+              <td class="num">13y 9m</td>
+              <td class="save">~$163,520</td>
+            </tr>
+            <tr>
+              <td>$10,000 One-Time Lump Sum (Start)</td>
+              <td class="num">26y 9m</td>
+              <td class="num">3y 3m</td>
+              <td class="save">~$52,840</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card content-section">
+      <h2>Pay Off Your Loan Early vs. Invest Extra Cash?</h2>
+      <p>
+        Every extra dollar you put toward loan principal earns a <strong>100% guaranteed, tax-free return equal to your loan's APR</strong>. Whether paying down debt beats investing depends on your interest rate, tax bracket, and risk tolerance:
+      </p>
+
+      <div class="choice-grid">
+        <div class="choice-card payoff">
+          <h3>Favor Accelerated Loan Payoff When:</h3>
+          <ul>
+            <li><strong>High Interest Rate (6.5%–7%+):</strong> Beating a guaranteed 7%+ return after taxes requires taking meaningful stock market risk.</li>
+            <li><strong>Eliminating Mortgage PMI:</strong> Pushing home equity past 20% removes Private Mortgage Insurance, giving an extra boost beyond your APR.</li>
+            <li><strong>Approaching Retirement:</strong> Entering retirement debt-free permanently lowers your monthly living expenses and reduces sequence-of-returns pressure.</li>
+          </ul>
+        </div>
+        <div class="choice-card invest">
+          <h3>Favor Investing Extra Cash When:</h3>
+          <ul>
+            <li><strong>Low Fixed Rate (Under 4.5%–5%):</strong> Long-term diversified index portfolios have historically outpaced low fixed borrowing rates over 15–30 years.</li>
+            <li><strong>Unclaimed Employer 401(k) Match:</strong> Always capture a 50%–100% employer match before making extra payments on a moderate-rate loan.</li>
+            <li><strong>Liquidity Matters:</strong> Home equity is illiquid—never drain your emergency fund to prepay a mortgage.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="callout-tip">
+        <strong>Before Sending Extra Money to Your Lender:</strong> Explicitly instruct your loan servicer to apply extra funds to <strong>principal only</strong>—otherwise some servicers simply advance your next due date without reducing interest. Also verify your loan carries no prepayment penalty. If you prefer lowering your required monthly bill with a lump sum instead of shortening the term, compare options in our <a href="/recast-vs-refinance/">Mortgage Recast vs. Refinance Calculator</a>.
       </div>
     </section>
 
@@ -527,15 +662,23 @@
       <div class="faq-list">
         <details open>
           <summary>How do extra payments reduce total loan interest?</summary>
-          <p>Every extra amount applied directly to principal immediately lowers your remaining balance. Because interest is charged monthly on the remaining balance, shrinking principal early compounds your savings over the rest of the loan term.</p>
+          <p>Every extra amount applied directly to principal immediately lowers your remaining balance. Because interest is charged monthly on the remaining balance, shrinking principal early compounds your savings across every remaining year of the loan.</p>
         </details>
         <details>
           <summary>Should I make a one-time lump sum payment or extra monthly payments?</summary>
-          <p>Dollar for dollar, paying earlier always saves more interest. A lump sum at the beginning cuts interest across the entire term, while steady extra monthly payments are easier on monthly cash flow while still trimming years off the loan.</p>
+          <p>Dollar for dollar, paying earlier always saves more interest. A $10,000 lump sum at the beginning cuts interest across the entire term, while steady extra monthly payments are easier on monthly cash flow while still trimming years off the loan.</p>
+        </details>
+        <details>
+          <summary>Do extra principal payments lower my required monthly bill?</summary>
+          <p>No. Your required monthly payment stays fixed—extra payments simply move your final payoff date closer. If you want a large lump sum to lower your monthly mortgage payment without refinancing, check our <a href="/recast-vs-refinance/">Mortgage Recast vs. Refinance Calculator</a>.</p>
+        </details>
+        <details>
+          <summary>How does making biweekly payments compare to adding an extra monthly amount?</summary>
+          <p>Paying half your monthly payment every two weeks produces 26 half-payments per year—equivalent to 13 full monthly payments instead of 12 (effectively adding 1/12th of a payment each month). Model that exact schedule in our <a href="/biweekly-mortgage/">Biweekly Mortgage Calculator</a>.</p>
         </details>
         <details>
           <summary>Does this work for mortgages, car loans, and personal loans?</summary>
-          <p>Yes. Any fixed-rate amortizing loan follows this exact formula. Just verify with your lender that extra payments are applied directly to principal and that there is no prepayment penalty.</p>
+          <p>Yes. Any fixed-rate amortizing loan follows this exact formula. If you are managing multiple debts at once and want to decide which loan to attack first, compare strategies in our <a href="/debt-snowball-vs-avalanche/">Debt Snowball vs. Avalanche Comparator</a>.</p>
         </details>
         <details>
           <summary>What happens if the interest rate is 0%?</summary>
@@ -543,8 +686,26 @@
         </details>
         <details>
           <summary>Should I pay off debt early or invest the extra cash?</summary>
-          <p>Paying off debt gives you a guaranteed, risk-free return equal to your loan's APR. If your loan rate is high, paying it down is hard to beat; if it is low, compare it against expected long-term investment returns using our <a href="https://usefinmath.com/compound-calculator/" style="color: var(--accent);">Compound Growth Simulator</a>.</p>
+          <p>Paying off debt gives you a guaranteed, risk-free return equal to your loan's APR. Compare your loan rate against expected long-term investment growth—adjusted for inflation—using our <a href="/compound-calculator/">Compound Growth Simulator</a>.</p>
         </details>
+      </div>
+    </section>
+
+    <section class="card content-section">
+      <h2>Related Loan &amp; Mortgage Simulators</h2>
+      <div class="related-grid">
+        <a class="related-card" href="/biweekly-mortgage/">
+          <strong>Biweekly Mortgage Calculator &rarr;</strong>
+          <span>See how paying half your mortgage every two weeks adds one extra payment per year.</span>
+        </a>
+        <a class="related-card" href="/recast-vs-refinance/">
+          <strong>Recast vs. Refinance &rarr;</strong>
+          <span>Compare lowering your monthly mortgage bill via a lump-sum recast versus refinancing.</span>
+        </a>
+        <a class="related-card" href="/debt-snowball-vs-avalanche/">
+          <strong>Debt Snowball vs. Avalanche &rarr;</strong>
+          <span>Optimize payoff order across multiple loans and credit cards with payment rollover.</span>
+        </a>
       </div>
     </section>
 
