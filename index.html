@@ -4,6 +4,7 @@
   <meta name="google-site-verification" content="3sCGxQMsgKL8AfselrK3Y4nYBHWYjf7Af1e7hR-f0sU" />
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" href="/favicon.ico" />
   <title>Loan &amp; Debt Payoff Calculator — Extra Payment &amp; Interest Savings Simulator</title>
   <meta name="description" content="Calculate your monthly loan payment, see how much interest you save with extra monthly or lump-sum payments, and find out how many months earlier you can become debt-free." />
   <link rel="canonical" href="https://usefinmath.com/loan-payoff-calculator/" />
@@ -755,45 +756,67 @@
       return `${y}y ${m}m`;
     }
 
+    function parseNum(val, fallback) {
+      const n = parseFloat(val);
+      return Number.isFinite(n) ? n : fallback;
+    }
+
     function simulateLoan(P, rMonthly, basePayment, extraMonthly, lumpSum, maxMonths) {
-      let bal = Math.max(0, P - lumpSum);
+      const appliedLump = Math.min(P, lumpSum);
+      let bal = Math.max(0, P - appliedLump);
       let totalInterest = 0;
+      let totalPaid = appliedLump;
+      let finalPayment = 0;
       let months = 0;
       const yearly = {};
+      const EPS = 1e-6;
 
-      if (bal === 0) {
-        return { months: 0, totalInterest: 0, yearly };
+      if (bal <= EPS) {
+        return { months: 0, totalInterest: 0, totalPaid, finalPayment: 0, remainingBal: 0, yearly };
       }
 
       for (let m = 1; m <= maxMonths; m++) {
         const interest = bal * rMonthly;
-        let payment = basePayment + extraMonthly;
-        if (bal + interest <= payment) {
+        const payoffAmount = bal + interest;
+        const scheduledPayment = basePayment + extraMonthly;
+        if (payoffAmount <= scheduledPayment + EPS) {
+          const actualPayment = payoffAmount;
           totalInterest += interest;
+          totalPaid += actualPayment;
+          finalPayment = actualPayment;
           bal = 0;
           months = m;
           const yr = Math.ceil(m / 12);
-          yearly[yr] = { bal: 0, cumInterest: totalInterest };
+          yearly[yr] = { bal: 0, cumInterest: totalInterest, cumPaid: totalPaid };
           break;
         }
-        bal = bal + interest - payment;
+        bal = payoffAmount - scheduledPayment;
         totalInterest += interest;
+        totalPaid += scheduledPayment;
+        finalPayment = scheduledPayment;
         months = m;
+        if (bal <= EPS) {
+          bal = 0;
+          const yr = Math.ceil(m / 12);
+          yearly[yr] = { bal: 0, cumInterest: totalInterest, cumPaid: totalPaid };
+          break;
+        }
         if (m % 12 === 0) {
-          yearly[m / 12] = { bal, cumInterest: totalInterest };
+          yearly[m / 12] = { bal, cumInterest: totalInterest, cumPaid: totalPaid };
         }
       }
 
-      return { months, totalInterest, yearly };
+      return { months, totalInterest, totalPaid, finalPayment, remainingBal: bal, yearly };
     }
 
     function calculate() {
       const sym = els.currency.value;
-      const P = Math.max(0, parseFloat(els.principal.value) || 0);
-      const apr = Math.max(0, parseFloat(els.apr.value) || 0);
-      const years = Math.max(1, Math.min(50, parseInt(els.years.value, 10) || 1));
-      const extraMonthly = Math.max(0, parseFloat(els.extraMonthly.value) || 0);
-      const lumpSum = Math.max(0, parseFloat(els.lumpSum.value) || 0);
+      const P = Math.max(0, parseNum(els.principal.value, 0));
+      const apr = Math.max(0, Math.min(200, parseNum(els.apr.value, 0)));
+      const rawYears = parseInt(els.years.value, 10);
+      const years = Number.isFinite(rawYears) ? Math.max(1, Math.min(50, rawYears)) : 1;
+      const extraMonthly = Math.max(0, parseNum(els.extraMonthly.value, 0));
+      const lumpSum = Math.max(0, parseNum(els.lumpSum.value, 0));
 
       const n = years * 12;
       const r = (apr / 100) / 12;
@@ -804,7 +827,7 @@
           baseMonthly = P / n;
         } else {
           const factor = Math.pow(1 + r, n);
-          baseMonthly = P * (r * factor) / (factor - 1);
+          baseMonthly = isFinite(factor) ? P * (r * factor) / (factor - 1) : P * r;
         }
       }
 
@@ -821,7 +844,7 @@
         els.heroSub.textContent = `Paid off ${fmtYM(monthsSaved)} earlier (Standard total interest: ${fmt(std.totalInterest, sym)})`;
       } else {
         els.heroLabel.textContent = "Total Loan Cost";
-        els.heroValue.textContent = fmt(P + std.totalInterest, sym);
+        els.heroValue.textContent = fmt(std.totalPaid, sym);
         els.heroSub.textContent = `Add an extra monthly payment to see your interest & time savings`;
       }
 
@@ -829,15 +852,15 @@
       els.statTime.textContent = fmtYM(acc.months);
       els.statInterest.textContent = fmt(acc.totalInterest, sym);
 
-      const totalPaid = P + acc.totalInterest;
-      const pPct = totalPaid > 0 ? (P / totalPaid) * 100 : 100;
-      const iPct = 100 - pPct;
+      const totalPaid = acc.totalPaid;
+      const pPct = totalPaid > 0 ? Math.min(100, (P / totalPaid) * 100) : (P > 0 ? 100 : 0);
+      const iPct = totalPaid > 0 ? Math.max(0, 100 - pPct) : 0;
       els.barP.style.width = pPct.toFixed(1) + "%";
       els.barI.style.width = iPct.toFixed(1) + "%";
       els.lblP.textContent = `Principal: ${pPct.toFixed(0)}%`;
       els.lblI.textContent = `Interest: ${iPct.toFixed(0)}%`;
 
-      const maxYear = Math.max(1, Math.ceil(std.months / 12));
+      const maxYear = std.months > 0 ? Math.ceil(std.months / 12) : 0;
       let rowsHtml = "";
       let lastStdBal = P;
       let lastAccBal = Math.max(0, P - lumpSum);
