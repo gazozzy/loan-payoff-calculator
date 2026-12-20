@@ -447,6 +447,7 @@
     .guide-callout-link:hover { background: rgba(56, 189, 248, 0.24); border-color: var(--accent); }
     @media (max-width: 480px) { .guide-callout-link { white-space: normal; width: 100%; text-align: center; } }
   </style>
+  <link rel="stylesheet" href="/calc-ux.css" />
 </head>
 <body>
   <div class="container">
@@ -465,8 +466,9 @@
 
     <div class="grid">
       <div class="card">
-        <div class="row-2">
-          <div class="form-group">
+        <div class="ux-card-head">
+          <span class="ux-card-title">Loan Details</span>
+          <div class="ux-currency-pill">
             <label for="currency">Currency</label>
             <select id="currency">
               <option value="$">USD ($)</option>
@@ -477,15 +479,23 @@
               <option value="₺">TRY (₺)</option>
             </select>
           </div>
-          <div class="form-group">
-            <label for="principal">Loan Amount</label>
-            <input type="number" id="principal" value="250000" min="0" step="1000" />
-          </div>
+        </div>
+
+        <div class="ux-presets">
+          <span class="ux-presets-label">Presets:</span>
+          <button type="button" class="ux-preset-btn" aria-pressed="false" data-preset='{"principal":250000,"apr":6.5,"years":30,"extraMonthly":250,"lumpSum":0}'>$250k + $250/mo</button>
+          <button type="button" class="ux-preset-btn" aria-pressed="false" data-preset='{"principal":400000,"apr":6.8,"years":30,"extraMonthly":500,"lumpSum":0}'>$400k + $500/mo</button>
+          <button type="button" class="ux-preset-btn" aria-pressed="false" data-preset='{"principal":250000,"apr":6.5,"years":30,"extraMonthly":0,"lumpSum":10000}'>+$10k Lump Sum</button>
+        </div>
+
+        <div class="form-group">
+          <label for="principal">Loan Amount</label>
+          <input type="number" id="principal" value="250000" min="0" step="1000" />
         </div>
 
         <div class="row-2">
           <div class="form-group">
-            <label for="apr">Annual Interest Rate (APR %)</label>
+            <label for="apr">Loan APR (%)</label>
             <input type="number" id="apr" value="6.5" min="0" max="100" step="0.1" />
           </div>
           <div class="form-group">
@@ -497,19 +507,20 @@
         <hr class="divider" />
         <div class="section-tag">Accelerated Payoff Options</div>
 
-        <div class="form-group">
-          <label for="extraMonthly">Extra Monthly Payment</label>
-          <input type="number" id="extraMonthly" value="250" min="0" step="50" />
-        </div>
-
-        <div class="form-group">
-          <label for="lumpSum">One-Time Extra Payment (Start)</label>
-          <input type="number" id="lumpSum" value="0" min="0" step="500" />
+        <div class="row-2">
+          <div class="form-group">
+            <label for="extraMonthly">Extra Monthly <button type="button" class="ux-tip-btn" aria-label="About Extra Monthly Payment" aria-expanded="false" data-tip="Extra principal added every month on top of your required payment—goes 100% toward reducing principal.">?</button></label>
+            <input type="number" id="extraMonthly" value="250" min="0" step="50" />
+          </div>
+          <div class="form-group">
+            <label for="lumpSum">One-Time Extra <button type="button" class="ux-tip-btn" aria-label="About One-Time Extra Payment" aria-expanded="false" data-tip="One-time lump-sum principal payment applied immediately at the start of the loan.">?</button></label>
+            <input type="number" id="lumpSum" value="0" min="0" step="500" />
+          </div>
         </div>
       </div>
 
       <div class="card">
-        <div class="hero-result">
+        <div class="hero-result" data-sticky-label="Interest Saved">
           <div class="label" id="hero-label">Total Interest Saved</div>
           <div class="value" id="hero-value">$0</div>
           <div class="sub" id="hero-sub">Paid off 0y 0m earlier</div>
@@ -932,5 +943,6 @@
     calculate();
   </script>
   <script src="/share.js" defer></script>
+  <script src="/calc-ux.js" defer></script>
 </body>
 </html>
