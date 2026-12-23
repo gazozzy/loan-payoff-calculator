@@ -13,5 +13,5 @@ A free loan amortization and extra-payment simulator that runs **100% client-sid
 
 ## Links
 
-- [UseFinMath.com — All 35 Financial Calculators](https://usefinmath.com/)
+- [UseFinMath.com — All Financial Calculators](https://usefinmath.com/)
 - [Guide: Mortgage Recast vs. Refinance Math](https://usefinmath.com/guides/mortgage-recast-vs-refinance-math/)
